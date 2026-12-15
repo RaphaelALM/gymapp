@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<link rel="manifest" href="./manifest.json">
+
+<meta name="theme-color" content="#2563eb">
+
+<meta name="apple-mobile-web-app-capable" content="yes">
+
+<meta name="apple-mobile-web-app-status-bar-style"
+      content="default">
+
+<link rel="apple-touch-icon"
+      href="./icons/icon-192.png">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1e293b">
+<title>Pesos do Treino</title>
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --text: #0f172a;
+    --muted: #64748b;
+    --line: #e2e8f0;
+    --accent: #2563eb;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --line: #334155;
+      --accent: #60a5fa;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 16px 12px calc(24px + env(safe-area-inset-bottom));
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  .wrap { max-width: 520px; margin: 0 auto; }
+  h1 { font-size: 1.4rem; margin: 4px 4px 12px; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--card);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(0,0,0,.12);
+  }
+  th {
+    text-align: left;
+    font-size: .8rem;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    color: var(--muted);
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--line);
+  }
+  th:last-child { text-align: right; }
+  td { padding: 8px 14px; border-bottom: 1px solid var(--line); }
+  tr:last-child td { border-bottom: none; }
+  td.name { font-size: 1rem; line-height: 1.25; }
+  td.weight { width: 120px; text-align: right; white-space: nowrap; }
+  input {
+    width: 72px;
+    font-size: 1.1rem;           /* >=16px evita zoom automático no iPhone */
+    padding: 10px 8px;
+    text-align: center;
+    color: var(--text);
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+  }
+  input:focus { outline: 2px solid var(--accent); border-color: var(--accent); }
+  .unit { color: var(--muted); margin-left: 4px; font-size: .95rem; }
+  .status { text-align: center; color: var(--muted); font-size: .8rem; margin-top: 10px; min-height: 1em; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🏋️ Pesos do Treino</h1>
+  <table>
+    <thead>
+      <tr><th>Exercício</th><th>Peso</th></tr>
+    </thead>
+    <tbody id="lista"></tbody>
+  </table>
+  <div class="status" id="status">Salvo automaticamente neste aparelho</div>
+</div>
+
+<script>
+(function () {
+  var EXERCICIOS = [
+    "Puxada alta",
+    "Remada baixa",
+    "Supino máquina",
+    "Levantamento lateral",
+    "Legpress",
+    "Cadeira extensora",
+    "Cadeira flexora",
+    "Panturrilha",
+    "Agachamento livre",
+    "Barra fixa (com apoio)",
+    "Supino inclinado com halter",
+    "Tríceps corda",
+    "Bíceps halter"
+  ];
+  var KEY = "treino-pesos-v1";
+
+  var dados = {};
+  try { dados = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { dados = {}; }
+
+  var tbody = document.getElementById("lista");
+  var status = document.getElementById("status");
+  var timer;
+
+  EXERCICIOS.forEach(function (nome) {
+    var tr = document.createElement("tr");
+
+    var tdNome = document.createElement("td");
+    tdNome.className = "name";
+    tdNome.textContent = nome;
+
+    var tdPeso = document.createElement("td");
+    tdPeso.className = "weight";
+
+    var input = document.createElement("input");
+    input.type = "text";
+    input.inputMode = "decimal";
+    input.placeholder = "—";
+    input.setAttribute("aria-label", "Peso de " + nome + " em kg");
+    input.value = dados[nome] || "";
+
+    input.addEventListener("input", function () {
+      dados[nome] = input.value.trim();
+      try {
+        localStorage.setItem(KEY, JSON.stringify(dados));
+        status.textContent = "Salvo ✓";
+      } catch (e) {
+        status.textContent = "Não foi possível salvar neste navegador";
+      }
+      clearTimeout(timer);
+      timer = setTimeout(function () {
+        status.textContent = "Salvo automaticamente neste aparelho";
+      }, 1500);
+    });
+
+    var unit = document.createElement("span");
+    unit.className = "unit";
+    unit.textContent = "kg";
+
+    tdPeso.appendChild(input);
+    tdPeso.appendChild(unit);
+    tr.appendChild(tdNome);
+    tr.appendChild(tdPeso);
+    tbody.appendChild(tr);
+  });
+})();
+
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker
+        .register("./service-worker.js")
+        .then(() => {
+          console.log("Service Worker registrado!");
+        })
+        .catch((error) => {
+          console.error("Erro:", error);
+        });
+    });
+  }
+</script>
+</body>
+</html>
