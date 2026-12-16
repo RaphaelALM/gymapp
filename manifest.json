@@ -1,7 +1,7 @@
 {
-  "name": "Meu App Academia",
-  "short_name": "Academia",
-  "description": "Registro de pesos dos exercícios",
+  "name": "Meu App Academia: pesos e cronômetro",
+  "short_name": "Meu Treino",
+  "description": "Registro de pesos dos exercícios e cronômetro de descanso",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

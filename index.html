@@ -1,142 +1,199 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<link rel="manifest" href="./manifest.json">
-
-<meta name="theme-color" content="#2563eb">
-
-<meta name="apple-mobile-web-app-capable" content="yes">
-
-<meta name="apple-mobile-web-app-status-bar-style"
-      content="default">
-
-<link rel="apple-touch-icon"
-      href="./icons/icon-192.png">
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#1e293b">
-<title>Pesos do Treino</title>
-<style>
-  :root {
-    --bg: #f1f5f9;
-    --card: #ffffff;
-    --text: #0f172a;
-    --muted: #64748b;
-    --line: #e2e8f0;
-    --accent: #2563eb;
-  }
-  @media (prefers-color-scheme: dark) {
+  <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#2563eb">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Treino: pesos e cronômetro</title>
+  <style>
     :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --line: #334155;
-      --accent: #60a5fa;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --accent: #2563eb;
+      --danger: #dc2626;
     }
-  }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    padding: 16px 12px calc(24px + env(safe-area-inset-bottom));
-    background: var(--bg);
-    color: var(--text);
-    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  }
-  .wrap { max-width: 520px; margin: 0 auto; }
-  h1 { font-size: 1.4rem; margin: 4px 4px 12px; }
-  table {
-    width: 100%;
-    border-collapse: collapse;
-    background: var(--card);
-    border-radius: 14px;
-    overflow: hidden;
-    box-shadow: 0 1px 3px rgba(0,0,0,.12);
-  }
-  th {
-    text-align: left;
-    font-size: .8rem;
-    text-transform: uppercase;
-    letter-spacing: .04em;
-    color: var(--muted);
-    padding: 12px 14px;
-    border-bottom: 1px solid var(--line);
-  }
-  th:last-child { text-align: right; }
-  td { padding: 8px 14px; border-bottom: 1px solid var(--line); }
-  tr:last-child td { border-bottom: none; }
-  td.name { font-size: 1rem; line-height: 1.25; }
-  td.weight { width: 120px; text-align: right; white-space: nowrap; }
-  input {
-    width: 72px;
-    font-size: 1.1rem;           /* >=16px evita zoom automático no iPhone */
-    padding: 10px 8px;
-    text-align: center;
-    color: var(--text);
-    background: var(--bg);
-    border: 1px solid var(--line);
-    border-radius: 10px;
-  }
-  input:focus { outline: 2px solid var(--accent); border-color: var(--accent); }
-  .unit { color: var(--muted); margin-left: 4px; font-size: .95rem; }
-  .status { text-align: center; color: var(--muted); font-size: .8rem; margin-top: 10px; min-height: 1em; }
-</style>
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f172a;
+        --card: #1e293b;
+        --text: #f1f5f9;
+        --muted: #94a3b8;
+        --line: #334155;
+        --accent: #60a5fa;
+        --danger: #f87171;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 16px 12px calc(24px + env(safe-area-inset-bottom));
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    .wrap { max-width: 520px; margin: 0 auto; }
+    h1 { font-size: 1.4rem; margin: 4px 4px 16px; }
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .tab-button, .action-button {
+      min-height: 46px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      color: var(--text);
+      background: var(--card);
+      font: inherit;
+      font-weight: 650;
+      cursor: pointer;
+    }
+    .tab-button[aria-selected="true"] {
+      color: #fff;
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+    .tab-panel[hidden] { display: none; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--card);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 1px 3px rgba(0,0,0,.12);
+    }
+    th {
+      text-align: left;
+      font-size: .8rem;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+      color: var(--muted);
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+    }
+    th:last-child { text-align: right; }
+    td { padding: 8px 14px; border-bottom: 1px solid var(--line); }
+    tr:last-child td { border-bottom: none; }
+    td.name { font-size: 1rem; line-height: 1.25; }
+    td.weight { width: 120px; text-align: right; white-space: nowrap; }
+    input {
+      width: 72px;
+      font-size: 1.1rem;
+      padding: 10px 8px;
+      text-align: center;
+      color: var(--text);
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+    }
+    input:focus { outline: 2px solid var(--accent); border-color: var(--accent); }
+    .unit { color: var(--muted); margin-left: 4px; font-size: .95rem; }
+    .status { text-align: center; color: var(--muted); font-size: .8rem; margin-top: 10px; min-height: 1em; }
+    .timer-card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 24px 18px;
+      text-align: center;
+      box-shadow: 0 1px 3px rgba(0,0,0,.12);
+    }
+    .timer-label { margin: 0 0 18px; color: var(--muted); }
+    .time-inputs { display: flex; justify-content: center; align-items: center; gap: 10px; }
+    .time-field { display: grid; gap: 6px; color: var(--muted); font-size: .8rem; }
+    .time-field input { width: 92px; font-size: 1.4rem; }
+    .time-separator { font-size: 1.6rem; font-weight: 700; padding-bottom: 20px; }
+    .countdown {
+      margin: 28px 0 22px;
+      font-size: clamp(3.5rem, 20vw, 5rem);
+      font-weight: 750;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: .02em;
+    }
+    .timer-card.finished { outline: 3px solid var(--danger); }
+    .timer-message { min-height: 1.5em; color: var(--muted); margin: 0 0 16px; }
+    .timer-message.alert { color: var(--danger); font-weight: 700; }
+    .timer-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .action-button.primary { color: #fff; background: var(--accent); border-color: var(--accent); }
+    .action-button:disabled { opacity: .5; cursor: default; }
+    button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  </style>
 </head>
 <body>
-<div class="wrap">
-  <h1>🏋️ Pesos do Treino</h1>
-  <table>
-    <thead>
-      <tr><th>Exercício</th><th>Peso</th></tr>
-    </thead>
-    <tbody id="lista"></tbody>
-  </table>
-  <div class="status" id="status">Salvo automaticamente neste aparelho</div>
-</div>
+<main class="wrap">
+  <h1>🏋️ Meu Treino</h1>
+  <div class="tabs" role="tablist" aria-label="Seções do treino">
+    <button class="tab-button" id="tab-exercicios" type="button" role="tab" aria-selected="true" aria-controls="painel-exercicios">Exercícios</button>
+    <button class="tab-button" id="tab-cronometro" type="button" role="tab" aria-selected="false" aria-controls="painel-cronometro" tabindex="-1">Cronômetro</button>
+  </div>
+
+  <section class="tab-panel" id="painel-exercicios" role="tabpanel" aria-labelledby="tab-exercicios">
+    <table>
+      <thead><tr><th>Exercício</th><th>Peso</th></tr></thead>
+      <tbody id="lista"></tbody>
+    </table>
+    <div class="status" id="status" aria-live="polite">Salvo automaticamente neste aparelho</div>
+  </section>
+
+  <section class="tab-panel" id="painel-cronometro" role="tabpanel" aria-labelledby="tab-cronometro" hidden>
+    <div class="timer-card" id="timer-card">
+      <p class="timer-label">Defina o tempo de descanso</p>
+      <div class="time-inputs">
+        <label class="time-field">Minutos
+          <input id="input-minutos" type="number" inputmode="numeric" min="0" max="999" value="1" aria-label="Minutos">
+        </label>
+        <span class="time-separator" aria-hidden="true">:</span>
+        <label class="time-field">Segundos
+          <input id="input-segundos" type="number" inputmode="numeric" min="0" max="59" value="0" aria-label="Segundos">
+        </label>
+      </div>
+      <div class="countdown" id="countdown" role="timer" aria-live="off">01:00</div>
+      <p class="timer-message" id="timer-message" aria-live="polite">Pronto para começar</p>
+      <div class="timer-actions">
+        <button class="action-button primary" id="start-pause" type="button">Iniciar</button>
+        <button class="action-button" id="reset-timer" type="button">Zerar</button>
+      </div>
+    </div>
+  </section>
+</main>
 
 <script>
 (function () {
   var EXERCICIOS = [
-    "Puxada alta",
-    "Remada baixa",
-    "Supino máquina",
-    "Levantamento lateral",
-    "Legpress",
-    "Cadeira extensora",
-    "Cadeira flexora",
-    "Panturrilha",
-    "Agachamento livre",
-    "Barra fixa (com apoio)",
-    "Supino inclinado com halter",
-    "Tríceps corda",
-    "Bíceps halter"
+    "Puxada alta", "Remada baixa", "Supino máquina", "Levantamento lateral",
+    "Legpress", "Cadeira extensora", "Cadeira flexora", "Panturrilha",
+    "Agachamento livre", "Barra fixa (com apoio)", "Supino inclinado com halter",
+    "Tríceps corda", "Bíceps halter"
   ];
   var KEY = "treino-pesos-v1";
-
   var dados = {};
   try { dados = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { dados = {}; }
 
   var tbody = document.getElementById("lista");
   var status = document.getElementById("status");
-  var timer;
+  var saveTimer;
 
   EXERCICIOS.forEach(function (nome) {
     var tr = document.createElement("tr");
-
     var tdNome = document.createElement("td");
     tdNome.className = "name";
     tdNome.textContent = nome;
 
     var tdPeso = document.createElement("td");
     tdPeso.className = "weight";
-
     var input = document.createElement("input");
     input.type = "text";
     input.inputMode = "decimal";
     input.placeholder = "—";
     input.setAttribute("aria-label", "Peso de " + nome + " em kg");
     input.value = dados[nome] || "";
-
     input.addEventListener("input", function () {
       dados[nome] = input.value.trim();
       try {
@@ -145,8 +202,8 @@
       } catch (e) {
         status.textContent = "Não foi possível salvar neste navegador";
       }
-      clearTimeout(timer);
-      timer = setTimeout(function () {
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(function () {
         status.textContent = "Salvo automaticamente neste aparelho";
       }, 1500);
     });
@@ -154,27 +211,183 @@
     var unit = document.createElement("span");
     unit.className = "unit";
     unit.textContent = "kg";
-
     tdPeso.appendChild(input);
     tdPeso.appendChild(unit);
     tr.appendChild(tdNome);
     tr.appendChild(tdPeso);
     tbody.appendChild(tr);
   });
-})();
 
-  if ("serviceWorker" in navigator) {
-    window.addEventListener("load", () => {
-      navigator.serviceWorker
-        .register("./service-worker.js")
-        .then(() => {
-          console.log("Service Worker registrado!");
-        })
-        .catch((error) => {
-          console.error("Erro:", error);
-        });
+  var tabButtons = Array.prototype.slice.call(document.querySelectorAll("[role='tab']"));
+  var tabPanels = [document.getElementById("painel-exercicios"), document.getElementById("painel-cronometro")];
+  function activateTab(index) {
+    tabButtons.forEach(function (button, i) {
+      button.setAttribute("aria-selected", i === index ? "true" : "false");
+      button.tabIndex = i === index ? 0 : -1;
+      tabPanels[i].hidden = i !== index;
     });
   }
+  tabButtons.forEach(function (button, index) {
+    button.addEventListener("click", function () { activateTab(index); });
+    button.addEventListener("keydown", function (event) {
+      if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+        event.preventDefault();
+        var next = (index + (event.key === "ArrowRight" ? 1 : tabButtons.length - 1)) % tabButtons.length;
+        activateTab(next);
+        tabButtons[next].focus();
+      }
+    });
+  });
+
+  var minutesInput = document.getElementById("input-minutos");
+  var secondsInput = document.getElementById("input-segundos");
+  var display = document.getElementById("countdown");
+  var message = document.getElementById("timer-message");
+  var card = document.getElementById("timer-card");
+  var startPause = document.getElementById("start-pause");
+  var reset = document.getElementById("reset-timer");
+  var remainingMs = 60000;
+  var endAt = 0;
+  var interval = null;
+  var running = false;
+  var finished = false;
+  var audioContext = null;
+
+  function formatTime(milliseconds) {
+    var totalSeconds = Math.ceil(Math.max(0, milliseconds) / 1000);
+    var minutes = Math.floor(totalSeconds / 60);
+    var seconds = totalSeconds % 60;
+    return String(minutes).padStart(2, "0") + ":" + String(seconds).padStart(2, "0");
+  }
+
+  function readDuration() {
+    var minutes = Math.max(0, Math.min(999, parseInt(minutesInput.value, 10) || 0));
+    var seconds = Math.max(0, Math.min(59, parseInt(secondsInput.value, 10) || 0));
+    minutesInput.value = String(minutes);
+    secondsInput.value = String(seconds);
+    return (minutes * 60 + seconds) * 1000;
+  }
+
+  function updateDisplay() {
+    display.textContent = formatTime(remainingMs);
+    startPause.textContent = running ? "Pausar" : "Iniciar";
+    minutesInput.disabled = running;
+    secondsInput.disabled = running;
+  }
+
+  function playAlert() {
+    if (!audioContext) return;
+    try {
+      if (audioContext.state === "suspended") audioContext.resume();
+      var now = audioContext.currentTime;
+      [0, 0.35, 0.7].forEach(function (offset) {
+        var oscillator = audioContext.createOscillator();
+        var gain = audioContext.createGain();
+        oscillator.type = "sine";
+        oscillator.frequency.value = 880;
+        gain.gain.setValueAtTime(0.0001, now + offset);
+        gain.gain.exponentialRampToValueAtTime(0.22, now + offset + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + offset + 0.25);
+        oscillator.connect(gain);
+        gain.connect(audioContext.destination);
+        oscillator.start(now + offset);
+        oscillator.stop(now + offset + 0.26);
+      });
+    } catch (e) { /* O navegador pode bloquear áudio em segundo plano. */ }
+  }
+
+  function finishTimer() {
+    if (finished) return;
+    running = false;
+    finished = true;
+    remainingMs = 0;
+    clearInterval(interval);
+    interval = null;
+    updateDisplay();
+    card.classList.add("finished");
+    message.textContent = "⏰ Tempo encerrado!";
+    message.classList.add("alert");
+    playAlert();
+    if (navigator.vibrate) navigator.vibrate([250, 120, 250]);
+  }
+
+  function tick() {
+    if (!running) return;
+    remainingMs = Math.max(0, endAt - Date.now());
+    updateDisplay();
+    if (remainingMs <= 0) finishTimer();
+  }
+
+  function syncDurationInputs() {
+    if (running) return;
+    remainingMs = readDuration();
+    finished = false;
+    card.classList.remove("finished");
+    message.textContent = remainingMs > 0 ? "Pronto para começar" : "Escolha um tempo maior que zero";
+    message.classList.remove("alert");
+    updateDisplay();
+  }
+
+  startPause.addEventListener("click", function () {
+    if (running) {
+      tick();
+      if (!running) return;
+      running = false;
+      remainingMs = Math.max(0, endAt - Date.now());
+      clearInterval(interval);
+      interval = null;
+      message.textContent = "Cronômetro pausado";
+      updateDisplay();
+      return;
+    }
+    if (finished || remainingMs <= 0) syncDurationInputs();
+    if (remainingMs <= 0) {
+      message.textContent = "Escolha um tempo maior que zero";
+      return;
+    }
+    var AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!audioContext && AudioContextClass) {
+      try { audioContext = new AudioContextClass(); } catch (e) { audioContext = null; }
+    }
+    if (audioContext && audioContext.state === "suspended") audioContext.resume();
+    running = true;
+    endAt = Date.now() + remainingMs;
+    message.textContent = "Cronômetro em andamento";
+    updateDisplay();
+    tick();
+    if (running) interval = setInterval(tick, 250);
+  });
+
+  reset.addEventListener("click", function () {
+    running = false;
+    finished = false;
+    clearInterval(interval);
+    interval = null;
+    card.classList.remove("finished");
+    message.classList.remove("alert");
+    syncDurationInputs();
+  });
+
+  minutesInput.addEventListener("input", syncDurationInputs);
+  secondsInput.addEventListener("input", syncDurationInputs);
+  document.addEventListener("visibilitychange", function () {
+    if (running) tick();
+    if (finished && !document.hidden) {
+      card.classList.add("finished");
+      message.textContent = "⏰ Tempo encerrado!";
+      message.classList.add("alert");
+    }
+  });
+  syncDurationInputs();
+})();
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("./service-worker.js").catch(function (error) {
+      console.error("Erro ao registrar Service Worker:", error);
+    });
+  });
+}
 </script>
 </body>
 </html>
