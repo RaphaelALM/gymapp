@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
   <link rel="manifest" href="./manifest.json">
-  <meta name="theme-color" content="#2563eb">
+  <meta name="theme-color" content="#000000">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <link rel="apple-touch-icon" href="./icons/icon-192.png">
@@ -11,35 +11,34 @@
   <title>Treino: pesos e cronômetro</title>
   <style>
     :root {
-      --bg: #f1f5f9;
-      --card: #ffffff;
-      --text: #0f172a;
-      --muted: #64748b;
-      --line: #e2e8f0;
-      --accent: #2563eb;
-      --danger: #dc2626;
-    }
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --bg: #0f172a;
-        --card: #1e293b;
-        --text: #f1f5f9;
-        --muted: #94a3b8;
-        --line: #334155;
-        --accent: #60a5fa;
-        --danger: #f87171;
-      }
+      color-scheme: dark;
+      --bg: #100b08;
+      --page-bg: #000000;
+      --card: #1c120d;
+      --text: #f4e7d8;
+      --muted: #c0a991;
+      --line: #5a3c2a;
+      --accent: #e5a65c;
+      --accent-deep: #392417;
+      --danger: #ef8062;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
       padding: 16px 12px calc(24px + env(safe-area-inset-bottom));
-      background: var(--bg);
+      background-color: var(--page-bg);
       color: var(--text);
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     }
     .wrap { max-width: 520px; margin: 0 auto; }
-    h1 { font-size: 1.4rem; margin: 4px 4px 16px; }
+    h1 {
+      color: var(--accent);
+      font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
+      font-size: 1.3rem;
+      letter-spacing: .035em;
+      margin: 4px 4px 16px;
+      text-shadow: 2px 2px 0 #583719;
+    }
     .tabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -48,27 +47,32 @@
     }
     .tab-button, .action-button {
       min-height: 46px;
-      border: 1px solid var(--line);
-      border-radius: 12px;
+      border: 2px solid var(--line);
+      border-radius: 3px;
       color: var(--text);
       background: var(--card);
-      font: inherit;
+      font: 600 .95rem ui-monospace, "SFMono-Regular", Consolas, monospace;
       font-weight: 650;
       cursor: pointer;
+      box-shadow: 3px 3px 0 #000;
+      transition: transform .08s ease, box-shadow .08s ease, background-color .12s ease;
     }
+    .tab-button:active, .action-button:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #000; }
     .tab-button[aria-selected="true"] {
-      color: #fff;
+      color: #21140b;
       background: var(--accent);
       border-color: var(--accent);
+      box-shadow: 3px 3px 0 #855126;
     }
     .tab-panel[hidden] { display: none; }
     table {
       width: 100%;
       border-collapse: collapse;
       background: var(--card);
-      border-radius: 14px;
+      border: 2px solid var(--line);
+      border-radius: 3px;
       overflow: hidden;
-      box-shadow: 0 1px 3px rgba(0,0,0,.12);
+      box-shadow: 4px 4px 0 #000;
     }
     th {
       text-align: left;
@@ -92,17 +96,18 @@
       color: var(--text);
       background: var(--bg);
       border: 1px solid var(--line);
-      border-radius: 10px;
+      border-radius: 2px;
     }
     input:focus { outline: 2px solid var(--accent); border-color: var(--accent); }
     .unit { color: var(--muted); margin-left: 4px; font-size: .95rem; }
     .status { text-align: center; color: var(--muted); font-size: .8rem; margin-top: 10px; min-height: 1em; }
     .timer-card {
       background: var(--card);
-      border-radius: 16px;
+      border: 2px solid var(--line);
+      border-radius: 3px;
       padding: 24px 18px;
       text-align: center;
-      box-shadow: 0 1px 3px rgba(0,0,0,.12);
+      box-shadow: 4px 4px 0 #000;
     }
     .timer-label { margin: 0 0 18px; color: var(--muted); }
     .time-inputs { display: flex; justify-content: center; align-items: center; gap: 10px; }
@@ -112,18 +117,25 @@
     .countdown {
       margin: 28px 0 22px;
       font-size: clamp(3.5rem, 20vw, 5rem);
+      color: var(--accent);
+      font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
       font-weight: 750;
       line-height: 1;
       font-variant-numeric: tabular-nums;
       letter-spacing: .02em;
+      text-shadow: 3px 3px 0 #583719;
     }
     .timer-card.finished { outline: 3px solid var(--danger); }
     .timer-message { min-height: 1.5em; color: var(--muted); margin: 0 0 16px; }
     .timer-message.alert { color: var(--danger); font-weight: 700; }
     .timer-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .action-button.primary { color: #fff; background: var(--accent); border-color: var(--accent); }
+    .action-button.primary { color: #21140b; background: var(--accent); border-color: var(--accent); box-shadow: 3px 3px 0 #855126; }
+    .action-button:not(.primary) { background: #291a11; }
     .action-button:disabled { opacity: .5; cursor: default; }
-    button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+    button:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: .01ms !important; }
+    }
   </style>
 </head>
 <body>
