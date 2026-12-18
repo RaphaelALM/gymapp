@@ -1,9 +1,11 @@
-const CACHE_NAME = "academia-v1";
+const CACHE_NAME = "academia-v2";
 
 const FILES_TO_CACHE = [
   "./",
   "./index.html",
   "./manifest.json",
+  "./icons/mascote-pixel.svg",
+  "./icons/icon-pixel.svg",
   "./icons/icon-192.png",
   "./icons/icon-512.png"
 ];

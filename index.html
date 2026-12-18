@@ -2,6 +2,7 @@
 <html lang="pt-BR">
 <head>
   <link rel="manifest" href="./manifest.json">
+  <link rel="icon" href="./icons/icon-pixel.svg" type="image/svg+xml">
   <meta name="theme-color" content="#000000">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -32,12 +33,22 @@
     }
     .wrap { max-width: 520px; margin: 0 auto; }
     h1 {
+      display: flex;
+      align-items: center;
+      gap: 8px;
       color: var(--accent);
       font-family: ui-monospace, "SFMono-Regular", Consolas, monospace;
       font-size: 1.3rem;
       letter-spacing: .035em;
       margin: 4px 4px 16px;
       text-shadow: 2px 2px 0 #583719;
+    }
+    .title-mascot {
+      width: 36px;
+      height: 36px;
+      flex: 0 0 36px;
+      image-rendering: pixelated;
+      filter: drop-shadow(2px 2px 0 #583719);
     }
     .tabs {
       display: grid;
@@ -140,7 +151,7 @@
 </head>
 <body>
 <main class="wrap">
-  <h1>🏋️ Meu Treino</h1>
+  <h1><img class="title-mascot" src="./icons/mascote-pixel.svg" alt="" aria-hidden="true"><span>Meu Treino</span></h1>
   <div class="tabs" role="tablist" aria-label="Seções do treino">
     <button class="tab-button" id="tab-exercicios" type="button" role="tab" aria-selected="true" aria-controls="painel-exercicios">Exercícios</button>
     <button class="tab-button" id="tab-cronometro" type="button" role="tab" aria-selected="false" aria-controls="painel-cronometro" tabindex="-1">Cronômetro</button>
